@@ -1,5 +1,381 @@
 package com.videorental;
 
+import org.junit.jupiter.api.Test;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.assertj.core.api.Assertions.*;
+
 public class CustomerTest {
 
+    @Test
+    public void statementForNoRental() {
+        // arrange
+        Customer customer = new Customer("NAME_NOT_IMPORTANT");
+
+        // act
+        String statement = customer.statement();
+
+        // assert
+        assertThat(statement).isEqualTo(
+                "Rental Record for NAME_NOT_IMPORTANT\n"
+                        + "Amount owed is 0.0\n"
+                        + "You earned 0 frequent renter pointers"
+        );
+    }
+
+    @Test
+    public void statementForNewReleaseMovieRentalMoreThan1Day() {
+        // arrange
+        Customer customer = new Customer("NAME_NOT_IMPORTANT");
+        Movie movie = new Movie("TITLE_NOT_IMPORTANT", Movie.NEW_RELEASE);
+        int daysRented = 2;
+        Rental rental = new Rental(movie, daysRented);
+        customer.addRental(rental);
+
+        // act
+        String statement = customer.statement();
+
+        // assert
+        assertThat(statement).isEqualTo(
+                "Rental Record for NAME_NOT_IMPORTANT\n"
+                        + "\t6.0(TITLE_NOT_IMPORTANT)\n"
+                        + "Amount owed is 6.0\n"
+                        + "You earned 2 frequent renter pointers"
+        );
+    }
+
+
+    @Test
+    public void statementForFewMovieRental() {
+        Customer customer = new Customer("NAME_NOT_IMPORTANT");
+
+        Movie regularMovie = new Movie("TITLE_NOT_IMPORTANT", Movie.REGULAR);
+        Movie newReleaseMovie = new Movie("TITLE_NOT_IMPORTANT", Movie.NEW_RELEASE);
+        Movie childrensMovie = new Movie("TITLE_NOT_IMPORTANT", Movie.CHILDRENS);
+
+        customer.addRental(new Rental(regularMovie, 1));
+        customer.addRental(new Rental(newReleaseMovie, 4));
+        customer.addRental(new Rental(childrensMovie, 4));
+
+        String statement = customer.statement();
+
+        assertThat(statement).isEqualTo(
+                "Rental Record for NAME_NOT_IMPORTANT\n"
+                        + "\t2.0(TITLE_NOT_IMPORTANT)\n"
+                        + "\t12.0(TITLE_NOT_IMPORTANT)\n"
+                        + "\t3.0(TITLE_NOT_IMPORTANT)\n"
+                        + "Amount owed is 17.0\n"
+                        + "You earned 4 frequent renter pointers"
+        );
+    }
+
+
+    @Test
+    void reg_rent_a_day() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Maven", Movie.REGULAR), 1));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+
+
+                "Rental Record for john\n" +
+                        "\t2.0(Maven)\n" +
+                        "Amount owed is 2.0\n" +
+                        "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_rent_two_days() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Maven", Movie.REGULAR), 2));
+
+        String receipt = customer.statement();
+
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                "\t2.0(Maven)\n" +
+                "Amount owed is 2.0\n" +
+                "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_rent_three_days() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Maven", Movie.REGULAR), 3));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t3.5(Maven)\n" +
+                        "Amount owed is 3.5\n" +
+                        "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_rent_long_days() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Maven", Movie.REGULAR), 10));
+
+        String receipt = customer.statement();
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t14.0(Maven)\n" +
+                        "Amount owed is 14.0\n" +
+                        "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void new_rent_a_day() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Maven", Movie.NEW_RELEASE), 1));
+
+        String receipt = customer.statement();
+        assertThat(receipt).isEqualTo(
+
+
+                "Rental Record for john\n" +
+                        "\t3.0(Maven)\n" +
+                        "Amount owed is 3.0\n" +
+                        "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void new_rent_two_days() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Maven", Movie.NEW_RELEASE), 2));
+
+        String receipt = customer.statement();
+        assertThat(receipt).isEqualTo(
+
+
+                "Rental Record for john\n" +
+                        "\t6.0(Maven)\n" +
+                        "Amount owed is 6.0\n" +
+                        "You earned 2 frequent renter pointers"
+
+
+        );
+    }
+
+    @Test
+    void new_rent_long_days() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Maven", Movie.NEW_RELEASE), 10));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+
+
+                "Rental Record for john\n" +
+                        "\t30.0(Maven)\n" +
+                        "Amount owed is 30.0\n" +
+                        "You earned 2 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void child_rent_a_day() {
+        Customer customer = new Customer("john");
+        customer.addRental(new Rental(new Movie("Maven", Movie.CHILDRENS), 1));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+
+
+                "Rental Record for john\n" +
+                        "\t1.5(Maven)\n" +
+                        "Amount owed is 1.5\n" +
+                        "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void child_rent_three_days() {
+        Customer customer = new Customer("john");
+        customer.addRental(new Rental(new Movie("Maven", Movie.CHILDRENS), 3));
+
+        String receipt = customer.statement();
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t1.5(Maven)\n" +
+                        "Amount owed is 1.5\n" +
+                        "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void child_rent_four_days() {
+        Customer customer = new Customer("john");
+        customer.addRental(new Rental(new Movie("Maven", Movie.CHILDRENS), 4));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t3.0(Maven)\n" +
+                        "Amount owed is 3.0\n" +
+                        "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void child_rent_long_days() {
+        Customer customer = new Customer("john");
+        customer.addRental(new Rental(new Movie("Maven", Movie.CHILDRENS), 10));
+
+        String receipt = customer.statement();
+        assertThat(receipt).isEqualTo(
+
+
+                "Rental Record for john\n" +
+                        "\t12.0(Maven)\n" +
+                        "Amount owed is 12.0\n" +
+                        "You earned 1 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_child_both_at_boundary() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Regular", Movie.REGULAR), 2));
+        customer.addRental(new Rental(new Movie("Children", Movie.CHILDRENS), 3));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t2.0(Regular)\n" +
+                        "\t1.5(Children)\n" +
+                        "Amount owed is 3.5\n" +
+                        "You earned 2 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_child_both_just_over_boundary() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Regular", Movie.REGULAR), 3));
+        customer.addRental(new Rental(new Movie("Children", Movie.CHILDRENS), 4));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t3.5(Regular)\n" +
+                        "\t3.0(Children)\n" +
+                        "Amount owed is 6.5\n" +
+                        "You earned 2 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_at_boundary_child_just_over_boundary() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Regular", Movie.REGULAR), 2));
+        customer.addRental(new Rental(new Movie("Children", Movie.CHILDRENS), 4));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t2.0(Regular)\n" +
+                        "\t3.0(Children)\n" +
+                        "Amount owed is 5.0\n" +
+                        "You earned 2 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_just_over_boundary_child_at_boundary() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Regular", Movie.REGULAR), 3));
+        customer.addRental(new Rental(new Movie("Children", Movie.CHILDRENS), 3));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t3.5(Regular)\n" +
+                        "\t1.5(Children)\n" +
+                        "Amount owed is 5.0\n" +
+                        "You earned 2 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_three_days_child_five_days() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Regular", Movie.REGULAR), 3));
+        customer.addRental(new Rental(new Movie("Children", Movie.CHILDRENS), 5));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t3.5(Regular)\n" +
+                        "\t4.5(Children)\n" +
+                        "Amount owed is 8.0\n" +
+                        "You earned 2 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void reg_and_new_on_point_boundary() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Regular", Movie.REGULAR), 2));
+        customer.addRental(new Rental(new Movie("NewRelease", Movie.NEW_RELEASE), 2));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t2.0(Regular)\n" +
+                        "\t6.0(NewRelease)\n" +
+                        "Amount owed is 8.0\n" +
+                        "You earned 3 frequent renter pointers"
+        );
+    }
+
+    @Test
+    void all_types_mixed_boundary_case() {
+        Customer customer = new Customer("john");
+
+        customer.addRental(new Rental(new Movie("Regular", Movie.REGULAR), 3));
+        customer.addRental(new Rental(new Movie("Children", Movie.CHILDRENS), 4));
+        customer.addRental(new Rental(new Movie("NewRelease", Movie.NEW_RELEASE), 2));
+
+        String receipt = customer.statement();
+
+        assertThat(receipt).isEqualTo(
+                "Rental Record for john\n" +
+                        "\t3.5(Regular)\n" +
+                        "\t3.0(Children)\n" +
+                        "\t6.0(NewRelease)\n" +
+                        "Amount owed is 12.5\n" +
+                        "You earned 4 frequent renter pointers"
+        );
+    }
 }
