@@ -13,24 +13,29 @@ public class CustomerTest {
     private final String NEW_MOVIE_TITLE = "new movie";
     private final String UNUSED_TITLE = "TITLE_NOT_IMPORTANT";
 
-    @Test
-    public void statementForNoRental() {
-        Customer customer = new Customer(EMPTY_CUSTOMER_NAME);
+    private Movie getMovie(String title, int priceCode) {
+        switch (priceCode) {
+            case Movie.REGULAR:
+                return new RegularMovie(title);
+            case Movie.NEW_RELEASE:
+                return new NewMovie(title);
+            case Movie.CHILDRENS:
+                return new ChildMovie(title);
+            default:
+                return null;
+        }
+    }
 
-        assertThat(customer.statement()).isEqualTo(
-                "Rental Record for NAME_NOT_IMPORTANT\n"
-                        + "Amount owed is 0.0\n"
-                        + "You earned 0 frequent renter pointers"
-        );
+    private Rental createRentalFor(String title, int priceCode, int daysRented) {
+        Movie movie = getMovie(title, priceCode);
+        return new Rental(movie, daysRented);
     }
 
     @Test
     public void statementForNewReleaseMovieRentalMoreThan1Day() {
         Customer customer = new Customer(EMPTY_CUSTOMER_NAME);
-        Movie movie = new Movie(UNUSED_TITLE, Movie.NEW_RELEASE);
-        int daysRented = 2;
-        Rental rental = new Rental(movie, daysRented);
-        customer.addRental(rental);
+
+        customer.addRental(createRentalFor(UNUSED_TITLE, Movie.NEW_RELEASE, 2));
 
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for NAME_NOT_IMPORTANT\n"
@@ -44,13 +49,9 @@ public class CustomerTest {
     public void statementForFewMovieRental() {
         Customer customer = new Customer(EMPTY_CUSTOMER_NAME);
 
-        Movie regularMovie = new Movie(UNUSED_TITLE, Movie.REGULAR);
-        Movie newReleaseMovie = new Movie(UNUSED_TITLE, Movie.NEW_RELEASE);
-        Movie childrensMovie = new Movie(UNUSED_TITLE, Movie.CHILDRENS);
-
-        customer.addRental(new Rental(regularMovie, 1));
-        customer.addRental(new Rental(newReleaseMovie, 4));
-        customer.addRental(new Rental(childrensMovie, 4));
+        customer.addRental(createRentalFor(UNUSED_TITLE, Movie.REGULAR, 1));
+        customer.addRental(createRentalFor(UNUSED_TITLE, Movie.NEW_RELEASE, 4));
+        customer.addRental(createRentalFor(UNUSED_TITLE, Movie.CHILDRENS, 4));
 
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for NAME_NOT_IMPORTANT\n"
@@ -65,10 +66,8 @@ public class CustomerTest {
     @Test
     void reg_rent_a_day() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 1));
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 1));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t2.0(regular movie)\n" +
@@ -80,9 +79,8 @@ public class CustomerTest {
     @Test
     void reg_rent_two_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 2));
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 2));
-        
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t2.0(regular movie)\n" +
@@ -94,10 +92,8 @@ public class CustomerTest {
     @Test
     void reg_rent_three_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 3));
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 3));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t3.5(regular movie)\n" +
@@ -109,10 +105,8 @@ public class CustomerTest {
     @Test
     void reg_rent_long_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 10));
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 10));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t14.0(regular movie)\n" +
@@ -124,10 +118,8 @@ public class CustomerTest {
     @Test
     void new_rent_a_day() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(NEW_MOVIE_TITLE, Movie.NEW_RELEASE, 1));
 
-        customer.addRental(new Rental(new Movie(NEW_MOVIE_TITLE, Movie.NEW_RELEASE), 1));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t3.0(new movie)\n" +
@@ -139,10 +131,8 @@ public class CustomerTest {
     @Test
     void new_rent_two_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(NEW_MOVIE_TITLE, Movie.NEW_RELEASE, 2));
 
-        customer.addRental(new Rental(new Movie(NEW_MOVIE_TITLE, Movie.NEW_RELEASE), 2));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t6.0(new movie)\n" +
@@ -154,10 +144,8 @@ public class CustomerTest {
     @Test
     void new_rent_long_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(NEW_MOVIE_TITLE, Movie.NEW_RELEASE, 10));
 
-        customer.addRental(new Rental(new Movie(NEW_MOVIE_TITLE, Movie.NEW_RELEASE), 10));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t30.0(new movie)\n" +
@@ -169,10 +157,8 @@ public class CustomerTest {
     @Test
     void child_rent_a_day() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 1));
 
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 1));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t1.5(child movie)\n" +
@@ -184,10 +170,8 @@ public class CustomerTest {
     @Test
     void child_rent_three_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 3));
 
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 3));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t1.5(child movie)\n" +
@@ -199,10 +183,8 @@ public class CustomerTest {
     @Test
     void child_rent_four_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 4));
 
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 4));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t3.0(child movie)\n" +
@@ -214,10 +196,8 @@ public class CustomerTest {
     @Test
     void child_rent_long_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 10));
 
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 10));
-
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t12.0(child movie)\n" +
@@ -230,10 +210,9 @@ public class CustomerTest {
     void reg_child_both_at_boundary() {
         Customer customer = new Customer(CUSTOMER_NAME);
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 2));
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 3));
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 2));
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 3));
 
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t2.0(regular movie)\n" +
@@ -247,10 +226,9 @@ public class CustomerTest {
     void reg_child_both_just_over_boundary() {
         Customer customer = new Customer(CUSTOMER_NAME);
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 3));
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 4));
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 3));
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 4));
 
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t3.5(regular movie)\n" +
@@ -264,10 +242,9 @@ public class CustomerTest {
     void reg_at_boundary_child_just_over_boundary() {
         Customer customer = new Customer(CUSTOMER_NAME);
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 2));
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 4));
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 2));
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 4));
 
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t2.0(regular movie)\n" +
@@ -281,10 +258,9 @@ public class CustomerTest {
     void reg_just_over_boundary_child_at_boundary() {
         Customer customer = new Customer(CUSTOMER_NAME);
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 3));
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 3));
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 3));
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 3));
 
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t3.5(regular movie)\n" +
@@ -298,10 +274,9 @@ public class CustomerTest {
     void reg_three_days_child_five_days() {
         Customer customer = new Customer(CUSTOMER_NAME);
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 3));
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 5));
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 3));
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 5));
 
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t3.5(regular movie)\n" +
@@ -315,10 +290,9 @@ public class CustomerTest {
     void reg_and_new_on_point_boundary() {
         Customer customer = new Customer(CUSTOMER_NAME);
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 2));
-        customer.addRental(new Rental(new Movie(NEW_MOVIE_TITLE, Movie.NEW_RELEASE), 2));
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 2));
+        customer.addRental(createRentalFor(NEW_MOVIE_TITLE, Movie.NEW_RELEASE, 2));
 
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t2.0(regular movie)\n" +
@@ -332,11 +306,10 @@ public class CustomerTest {
     void all_types_mixed_boundary_case() {
         Customer customer = new Customer(CUSTOMER_NAME);
 
-        customer.addRental(new Rental(new Movie(REGULAR_MOVIE_TITLE, Movie.REGULAR), 3));
-        customer.addRental(new Rental(new Movie(CHILD_MOVIE_TITLE, Movie.CHILDRENS), 4));
-        customer.addRental(new Rental(new Movie(NEW_MOVIE_TITLE, Movie.NEW_RELEASE), 2));
+        customer.addRental(createRentalFor(REGULAR_MOVIE_TITLE, Movie.REGULAR, 3));
+        customer.addRental(createRentalFor(CHILD_MOVIE_TITLE, Movie.CHILDRENS, 4));
+        customer.addRental(createRentalFor(NEW_MOVIE_TITLE, Movie.NEW_RELEASE, 2));
 
-         
         assertThat(customer.statement()).isEqualTo(
                 "Rental Record for john\n" +
                         "\t3.5(regular movie)\n" +

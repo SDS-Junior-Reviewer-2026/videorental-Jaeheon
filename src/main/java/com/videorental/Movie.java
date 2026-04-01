@@ -2,7 +2,7 @@ package com.videorental;
 
 import static java.lang.Math.max;
 
-public class Movie {
+public abstract class Movie {
 	public static final int REGULAR = 0;
 	public static final int NEW_RELEASE = 1;
 	public static final int CHILDRENS = 2;
@@ -27,19 +27,6 @@ public class Movie {
 		return title;
 	}
 
-	public double getChargeFor(int daysRent) {
-		switch (getPriceCode()) {
-			case Movie.REGULAR: 	return 2 + 1.5 * max(0, daysRent-2);
-			case Movie.NEW_RELEASE: return 3 * daysRent;
-			case Movie.CHILDRENS: 	return 1.5 + 1.5 * max(0, daysRent-3);
-			default: return 0;
-		}
-	}
-
-	public int getFrequentRenterPointFor(int daysRent) {
-		if ((getPriceCode() == Movie.NEW_RELEASE) && daysRent > 1)
-			return 2;
-		else
-			return 1;
-	}
+	public abstract double getChargeFor(int daysRent);
+	public abstract int getFrequentRenterPointFor(int daysRent);
 }
